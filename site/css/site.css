@@ -396,3 +396,15 @@ pre::-webkit-scrollbar-thumb, .table-scroll::-webkit-scrollbar-thumb { backgroun
   .term pre.typed { white-space: normal; overflow-x: visible; }
   .term pre.typed .ln { display: block; white-space: break-spaces; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
 }
+
+/* "How it works" loop (site.js adds .anim only when motion is allowed): a dot moves along the
+   arrows; the box it is in lights up (border and number in the accent). Only SVG attributes
+   and colours change, so the page layout never moves. */
+.d-dot { fill: var(--fill, var(--acc)); opacity: 0; }
+.diagram.anim .d-dot.show { opacity: 1; }
+.diagram.anim .d-box.acc rect { stroke: var(--line-2); }
+.diagram.anim .d-n { fill: var(--muted); }
+.diagram.anim .d-box rect, .diagram.anim .d-n, .diagram.anim .d-s.fb { transition: stroke .25s, fill .25s, stroke-width .25s; }
+.diagram.anim .d-box.on rect { stroke: var(--acc); stroke-width: 2.5; }
+.diagram.anim .d-box.on .d-n { fill: var(--acc-ink); }
+.diagram.anim .d-s.fb.on { fill: var(--acc-ink); }

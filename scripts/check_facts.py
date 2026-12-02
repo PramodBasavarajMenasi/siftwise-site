@@ -93,6 +93,34 @@ def main():
     print(f"numbers: {len(seen)} distinct in the page's text, {len(seen) - failures} found "
           f"in eval-results.md or CHANGELOG.md or allowed with a README source")
 
+    # the head's meta content (description, Open Graph, Twitter, image alt): the same rule
+    head = open(os.path.join(SITE, "index.html"), encoding="utf-8").read().split("</head>")[0]
+    metas = " ".join(re.findall(r'<meta (?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)" content="([^"]+)"', head))
+    meta_text = norm(re.sub(r"https?://\S+", " ", metas))
+    meta_bad = 0
+    for m in NUM.finditer(meta_text):
+        tok = re.sub(r"\s?-\s?", "-", m.group(0).lstrip("v").rstrip(",."))
+        pat = r"(?<![\d.,])" + re.escape(tok).replace(r"\-", r"\s?-\s?") + r"(?![\d])"
+        if tok not in ALLOWED and tok not in ("1200", "630") and not re.search(pat, evidence):
+            meta_bad += 1
+            print(f"NUMBER IN META NOT IN EVIDENCE: {tok!r}")
+    failures += meta_bad
+    print(f"meta tags: numbers checked, {meta_bad} problems (1200 and 630 are the image size)")
+
+    # llms.txt: the same rule for its numbers (URLs and `code` spans left out)
+    llms = open(os.path.join(SITE, "llms.txt"), encoding="utf-8").read()
+    llms_text = norm(re.sub(r"https?://\S+|`[^`]*`|ghcr\.io/\S+", " ", llms))
+    llms_seen, llms_bad = set(), 0
+    for m in NUM.finditer(llms_text):
+        tok = re.sub(r"\s?-\s?", "-", m.group(0).lstrip("v").rstrip(","))
+        llms_seen.add(tok)
+        pat = r"(?<![\d.,])" + re.escape(tok).replace(r"\-", r"\s?-\s?") + r"(?![\d])"
+        if tok not in ALLOWED and not re.search(pat, evidence):
+            llms_bad += 1
+            print(f"NUMBER IN llms.txt NOT IN EVIDENCE: {tok!r}")
+    failures += llms_bad
+    print(f"llms.txt: {len(llms_seen)} distinct numbers, {len(llms_seen) - llms_bad} found in the evidence or allowed")
+
     # 2. the claims
     bad_claims = 0
     for what, doc, a, b, parts in CLAIMS:

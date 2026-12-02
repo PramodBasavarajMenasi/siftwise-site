@@ -13,6 +13,7 @@
 Usage: python scripts/check_site.py [--online]
 Exit 1 on any failure. Standard library only.
 """
+import json
 import os
 import re
 import sys
@@ -26,7 +27,7 @@ LIMIT = 1_000_000
 REPO = "https://github.com/PramodBasavarajMenasi/siftwise"
 BASE_PATH = "/siftwise-site/"
 SCAN_DIRS = ["site", "scripts", ".github"]
-SCAN_FILES = ["README.md", ".gitignore", "SECURITY-REVIEW.md"]
+SCAN_FILES = ["README.md", ".gitignore", "SECURITY-REVIEW.md", "SEO.md"]
 SECRET_PATTERNS = [
     (r"\bsw_[A-Za-z0-9_-]{20,}", "siftwise token"),
     (r"\bgh[pousr]_[A-Za-z0-9]{20,}", "GitHub token"),
@@ -97,8 +98,8 @@ def main(online):
                 for ref in a.get(k, "").split():
                     if ref not in idset:
                         bad.append(f"{where}: {k}={ref!r} has no element")
-            if tag == "script" and "src" not in a:
-                bad.append(f"{where}: inline <script>")
+            if tag == "script" and "src" not in a and a.get("type") != "application/ld+json":
+                bad.append(f"{where}: inline <script> (only JSON-LD data blocks are allowed)")
             for k in ("href", "src"):
                 url = a.get(k)
                 if not url:
@@ -122,6 +123,54 @@ def main(online):
                     local = url[len(BASE_PATH):] if url.startswith(BASE_PATH) else url
                     if not os.path.isfile(os.path.join(SITE, local.split("#")[0])):
                         bad.append(f"{where}: missing file {url}")
+
+    # JSON-LD data blocks must be valid JSON; the canonical URL, og:url and sitemap agree
+    raw = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
+        try:
+            data = json.loads(block)
+            print(f"JSON-LD: valid, @type {data.get('@type')}, version {data.get('softwareVersion')}")
+        except ValueError as e:
+            bad.append(f"index.html: JSON-LD doesn't parse: {e}")
+    canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw).group(1)
+    og = re.search(r'<meta property="og:url" content="([^"]+)"', raw)
+    if not og or og.group(1) != canonical:
+        bad.append("og:url differs from the canonical URL")
+    # the share image: og:image points into this site, at a real PNG of the declared size
+    ogi = re.search(r'<meta property="og:image" content="([^"]+)"', raw)
+    if ogi:
+        rel = ogi.group(1).replace(canonical, "")
+        path = os.path.join(SITE, rel)
+        if not os.path.isfile(path):
+            bad.append(f"og:image {ogi.group(1)} has no file site/{rel}")
+        else:
+            import struct
+            head = open(path, "rb").read(24)
+            w, h = struct.unpack(">II", head[16:24])
+            dw = re.search(r'og:image:width" content="(\d+)"', raw); dh = re.search(r'og:image:height" content="(\d+)"', raw)
+            if not (dw and dh and (int(dw.group(1)), int(dh.group(1))) == (w, h)):
+                bad.append(f"og:image is {w}x{h}, declared otherwise")
+            if os.path.getsize(path) > 150_000:
+                bad.append(f"og:image is {os.path.getsize(path)} bytes (over 150 KB)")
+            if 'twitter:card" content="summary_large_image"' not in raw:
+                bad.append("twitter:card is not summary_large_image")
+            print(f"og:image: site/{rel}, {w}x{h}, {os.path.getsize(path) / 1000:.1f} KB")
+    import xml.etree.ElementTree as ET
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    try:
+        locs = ET.parse(os.path.join(SITE, "sitemap.xml")).getroot().findall("s:url", ns)
+        if [u.findtext("s:loc", namespaces=ns) for u in locs] != [canonical]:
+            bad.append("sitemap.xml must list exactly the canonical URL")
+        for u in locs:
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", u.findtext("s:lastmod", "", ns)):
+                bad.append("sitemap.xml lastmod is not a YYYY-MM-DD date")
+        print(f"sitemap.xml: well-formed, {len(locs)} URL = canonical")
+    except (OSError, ET.ParseError) as e:
+        bad.append(f"sitemap.xml: {e}")
+    # llms.txt: its links are checked like the page's
+    llms = open(os.path.join(SITE, "llms.txt"), encoding="utf-8").read()
+    for url in re.findall(r"https://[^\s)>\]]+", llms):
+        externals.setdefault(url.rstrip(".,"), "llms.txt")
 
     # links into the siftwise repo: the file or folder must exist in the checkout, and a
     # #fragment must be a heading of that file (README.md for links to the repo itself)

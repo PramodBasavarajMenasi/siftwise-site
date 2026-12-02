@@ -188,4 +188,65 @@
       sieve.classList.add("in");
     }
   }
+  // "How it works": a dot (a change) moves along the arrows; the box it reaches lights up. One
+  // cycle is about 8 s with a pause. It runs only while the diagram is on screen and the tab is
+  // visible, and not at all under reduced motion (the static diagram stays). The diagram is
+  // hidden below 1000px, where it never intersects, so it never runs there.
+  var loop = document.querySelector(".diagram svg.loop");
+  if (loop && !reduceMotion && window.requestAnimationFrame && "IntersectionObserver" in window) {
+    var fig = loop.parentNode;
+    var dot = loop.querySelector(".d-dot");
+    var note = loop.querySelector(".fb");
+    var box = function (n) { return loop.querySelector('[data-node="' + n + '"]'); };
+    var arrow = function (id) { return loop.querySelector("#" + id); };
+    // the box dwells and the arrow trips, in order (ms)
+    var steps = [
+      { box: "change", ms: 600 }, { path: "dg-a1", ms: 450 }, { box: "select", ms: 750 },
+      { path: "dg-a2", ms: 450, note: true }, { box: "run", ms: 750 }, { path: "dg-a3", ms: 450 },
+      { box: "record", ms: 750 }, { path: "dg-a4", ms: 1300 }, { box: "server", ms: 750 },
+      { path: "dg-a5", ms: 700 }, { box: "select", ms: 750 }, { pause: true, ms: 1400 }
+    ];
+    var total = 0, noteFrom = 0;
+    steps.forEach(function (st) { if (st.note) noteFrom = total; st.at = total; total += st.ms; });
+    var noteTo = noteFrom + 1100;
+    var boxes = loop.querySelectorAll(".d-box");
+    var lit = null;
+    var render = function (t) {
+      var st = steps[steps.length - 1];
+      for (var i = 0; i < steps.length; i++) { if (t < steps[i].at + steps[i].ms) { st = steps[i]; break; } }
+      var want = st.box ? box(st.box) : null;
+      if (want !== lit) {
+        Array.prototype.forEach.call(boxes, function (b) { b.classList.toggle("on", b === want); });
+        lit = want;
+      }
+      note.classList.toggle("on", t >= noteFrom && t < noteTo);
+      if (st.path) {
+        var a = arrow(st.path), len = a.getTotalLength();
+        var x = (t - st.at) / st.ms, eased = 0.5 - 0.5 * Math.cos(Math.PI * x);
+        var pt = a.getPointAtLength(len * eased);
+        dot.setAttribute("cx", pt.x.toFixed(2));
+        dot.setAttribute("cy", pt.y.toFixed(2));
+        dot.classList.add("show");
+      } else {
+        dot.classList.remove("show");
+      }
+    };
+    var visible = false, elapsed = 0, last = null, ticking = false;
+    var frame = function (now) {
+      if (!visible || document.hidden) { ticking = false; last = null; return; }
+      if (last !== null) elapsed = (elapsed + Math.min(now - last, 100)) % total;
+      last = now;
+      render(elapsed);
+      window.requestAnimationFrame(frame);
+    };
+    var wake = function () {
+      if (visible && !document.hidden && !ticking) { ticking = true; window.requestAnimationFrame(frame); }
+    };
+    fig.classList.add("anim");
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      wake();
+    }, { threshold: 0.3 }).observe(fig);
+    document.addEventListener("visibilitychange", wake);
+  }
 })();

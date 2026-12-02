@@ -16,10 +16,13 @@ site/                  the published page
   js/theme.js          applies the remembered theme before the page paints
   js/site.js           theme toggle, integration tabs, copy buttons, the sieve bars
   img/                 favicon, dashboard screenshots (metadata stripped)
+  sitemap.xml          the canonical URL, for search engines
+  llms.txt             a short summary for AI tools (an emerging convention)
 scripts/               dev and CI checks, Python standard library only; never published
 .github/workflows/pages.yml   checks, then deploys site/ to Pages
 .github/dependabot.yml        keeps the pinned actions current
 SECURITY-REVIEW.md     the security review of this repo
+SEO.md                 search console steps, robots.txt, the repo's About box
 ```
 
 `design/` holds mockups and review screenshots. It is in `.gitignore`: never committed or

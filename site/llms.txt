@@ -1,0 +1,61 @@
+# siftwise
+
+> siftwise picks the tests a change can affect, from the diff, import graphs and per-test
+> history, and runs the full suite when it can't be sure. Self-hosted (your server, your
+> Postgres), Apache-2.0, for teams with slow CI and for CI that coding agents keep busy.
+
+This file summarises https://pramodbasavarajmenasi.github.io/siftwise-site/ for AI tools.
+llms.txt is an emerging convention (https://llmstxt.org/), not a standard.
+
+## What it does
+
+- Selects the tests a change can reach for Python (pytest), Go, JS/TS (Jest), Java and
+  Kotlin (Maven, Gradle), from static import graphs; no test instrumentation.
+- Runs the selection riskiest first. Fails open: if the server is down or unsure, the full
+  suite runs.
+- Records JUnit results and gives each failure a verdict: new regression, already broken on
+  main, flaky, or unknown. Shadow runs measure what a selection would have missed.
+- Integrations: a GitHub Action (select, record, rollup; tested on ubuntu, macOS and Windows
+  runners), a GitLab CI template, and an MCP server for coding agents with four tools:
+  select_tests, triage_failure, explain, untested_changes. A read-only dashboard.
+- Current release: v0.4.0. Feature-complete, maintained for bug and security fixes.
+
+## Install
+
+- CLI: `uv tool install --upgrade siftwise` (PyPI: https://pypi.org/project/siftwise/)
+- Server image: ghcr.io/pramodbasavarajmenasi/siftwise:0.4.0
+- Quickstart: https://github.com/PramodBasavarajMenasi/siftwise#quickstart
+
+## Measured results
+
+Replays re-run real CI history with no peeking at later runs. Full numbers and methods:
+https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md
+
+- RDFLib/rdflib (replay): 2,049 of 2,050 real failures caught in 39 failing PR runs; the
+  one miss was a flaky test.
+- agent-substrate/substrate (replay): 38 of 39 failures caught in runs that went
+  selective; 2,043 of 2,044 over all 72 failing PR runs.
+- quantumlib/Cirq (replay): 37.9% of test time skipped over 132 merged PRs. On rdflib,
+  0.6% over 19 main commits: its package imports link almost every module to almost every
+  test, so a safe selection runs about 99% of the suite.
+- Planted bugs (mutation eval), caught by the selection: rdflib 26 of 26, Cirq 63 of 63,
+  mobx 40 of 40, ktlint 28 of 28, moshi 15 of 15 (partial run).
+
+## Links
+
+- Source: https://github.com/PramodBasavarajMenasi/siftwise
+- README: https://github.com/PramodBasavarajMenasi/siftwise#readme
+- GitHub Action: https://github.com/PramodBasavarajMenasi/siftwise#github-action
+- GitLab CI: https://github.com/PramodBasavarajMenasi/siftwise#gitlab-ci
+- Coding agents (MCP): https://github.com/PramodBasavarajMenasi/siftwise#coding-agents-mcp
+- Known limits: https://github.com/PramodBasavarajMenasi/siftwise#known-limits
+- Eval methodology: https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-methodology.md
+- Changelog: https://github.com/PramodBasavarajMenasi/siftwise/blob/main/CHANGELOG.md
+- Release v0.4.0: https://github.com/PramodBasavarajMenasi/siftwise/releases/tag/v0.4.0
+- PyPI: https://pypi.org/project/siftwise/
+- Container image: https://github.com/PramodBasavarajMenasi/siftwise/pkgs/container/siftwise
+- License (Apache-2.0): https://github.com/PramodBasavarajMenasi/siftwise/blob/main/LICENSE
+
+## Author
+
+Pramod Basavaraj Menasi: https://github.com/PramodBasavarajMenasi
