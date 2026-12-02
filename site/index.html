@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>siftwise: run the tests your change can reach</title>
+<meta name="description" content="siftwise picks the tests a change can affect and runs the full suite when it isn't sure. Self-hosted, Apache-2.0, with measured results on real CI history.">
+<link rel="canonical" href="https://pramodbasavarajmenasi.github.io/siftwise-site/">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top" aria-label="siftwise, back to top">
+      <svg class="logo" viewBox="0 0 370 112" width="120" height="36" aria-hidden="true" focusable="false">
+        <g class="lg-in"><circle cx="20" cy="10" r="3.5"/><circle cx="34" cy="7" r="3.5"/><circle cx="48" cy="11" r="3.5"/><circle cx="62" cy="7" r="3.5"/><circle cx="76" cy="10" r="3.5"/><circle cx="27" cy="21" r="3.5"/><circle cx="41" cy="23" r="3.5"/><circle cx="55" cy="21" r="3.5"/><circle cx="69" cy="23" r="3.5"/><circle cx="34" cy="33" r="3.5"/><circle cx="48" cy="31" r="3.5"/><circle cx="62" cy="33" r="3.5"/></g>
+        <g class="lg-funnel" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 42 H88 L56 76 V86 H40 V76 Z" stroke-width="5"/><path d="M22 53 H74 M31 64 H65" stroke-width="2.5"/></g>
+        <g class="lg-out"><circle cx="48" cy="96" r="3.5"/><circle cx="48" cy="106" r="3.5"/></g>
+        <text class="lg-text" x="112" y="80" font-size="64" font-weight="700" letter-spacing="-1">siftwise</text>
+      </svg>
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#results">results</a></li>
+        <li><a href="#how">how it works</a></li>
+        <li><a href="#integrate">integrate</a></li>
+        <li><a href="#limits">limits</a></li>
+        <li><a href="https://github.com/PramodBasavarajMenasi/siftwise" rel="noopener noreferrer">github<span aria-hidden="true"> ↗</span></a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" hidden aria-label="Switch to light theme">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3 A7 7 0 0 1 10 17 Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap" id="top" aria-labelledby="hero-h">
+  <div class="hero-text">
+    <p class="kicker"><a href="https://github.com/PramodBasavarajMenasi/siftwise/releases/tag/v0.4.0" rel="noopener noreferrer">v0.4.0<span class="sr"> release notes</span></a> · <a href="https://github.com/PramodBasavarajMenasi/siftwise#run-the-server" rel="noopener noreferrer">self-hosted<span class="sr"> (how to run the server)</span></a> · <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0<span class="sr"> license</span></a></p>
+    <h1 id="hero-h">Your CI runs every test. Your change reaches a&nbsp;few.</h1>
+    <p class="lede">siftwise picks the tests a change can affect, from the diff, import graphs and
+      per-test history, and runs the full suite when it can't be sure. Self-hosted, for teams
+      with slow CI and for CI that coding agents keep busy.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#start">Get started</a>
+      <a class="btn" href="https://github.com/PramodBasavarajMenasi/siftwise" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="chip"><code>uv tool install --upgrade siftwise</code><button class="copy" type="button" hidden data-copy="uv tool install --upgrade siftwise">Copy</button></div>
+    <p class="chip-links"><a href="https://pypi.org/project/siftwise/" rel="noopener noreferrer">PyPI</a> · <a href="https://github.com/PramodBasavarajMenasi/siftwise/pkgs/container/siftwise" rel="noopener noreferrer">container image</a> · <a href="https://github.com/PramodBasavarajMenasi/siftwise#install" rel="noopener noreferrer">install options</a></p>
+    <ul class="proof">
+      <li><b>2,049 of 2,050</b> real failures caught replaying rdflib's CI; the one miss was a flaky test.
+        <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#rdflibrdflib" rel="noopener noreferrer">proof<span class="sr"> for rdflib failures caught</span></a></li>
+      <li><b>28 of 28</b> planted bugs caught on ktlint (95% CI 87.9–100%).
+        <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#kotlin-gradle-ktlintktlint-and-squaremoshi" rel="noopener noreferrer">proof<span class="sr"> for ktlint planted bugs</span></a></li>
+    </ul>
+  </div>
+
+  <figure class="term">
+    <figcaption><span>~/shop</span><span><a href="https://github.com/PramodBasavarajMenasi/siftwise#quickstart" rel="noopener noreferrer">the README quickstart, step 4</a> <button class="replay" type="button" hidden>replay</button></span></figcaption>
+<pre tabindex="0" class="typed"><span class="ln" data-k="c"><span class="t-c"># shop/cart.py changed; only the cart's tests import it</span></span>
+<span class="ln" data-k="cmd"><span class="t-p">$</span> siftwise select --repo demo/shop --base HEAD~1 &gt; selected.sh</span>
+<span class="ln" data-k="out"><span class="t-m">siftwise: python imports: 1 test file(s) import changed modules</span></span>
+<span class="ln" data-k="out"><span class="t-m">siftwise: </span><span class="t-a">selective</span><span class="t-m"> (2 of 4 known tests): 2 of 4 known tests selected</span></span>
+<span class="ln" data-k="cmd"><span class="t-p">$</span> cat selected.sh</span>
+<span class="ln" data-k="out">pytest tests/test_cart.py</span></pre>
+  </figure>
+</section>
+
+<section class="sieve" aria-labelledby="sieve-h">
+  <div class="wrap">
+    <div class="sieve-head">
+      <h2 id="sieve-h">Five real ktlint changes through the sieve</h2>
+      <p><b>13 of 13</b> planted bugs caught in these selections <span class="nowrap">(95% CI 77.2–100%)</span> ·
+        <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#kotlin-gradle-ktlintktlint-and-squaremoshi" rel="noopener noreferrer">source</a></p>
+    </div>
+    <ul class="bars">
+      <li><span class="pr"><a href="https://github.com/ktlint/ktlint/pull/3268" rel="noopener noreferrer">PR #3268<span class="sr"> in ktlint</span></a></span><span class="track" aria-hidden="true"><span class="fill w1"></span></span><span class="v"><b>6</b> of 165 test classes</span></li>
+      <li><span class="pr"><a href="https://github.com/ktlint/ktlint/pull/3312" rel="noopener noreferrer">PR #3312<span class="sr"> in ktlint</span></a></span><span class="track" aria-hidden="true"><span class="fill w2"></span></span><span class="v"><b>5</b> of 167</span></li>
+      <li><span class="pr"><a href="https://github.com/ktlint/ktlint/pull/3486" rel="noopener noreferrer">PR #3486<span class="sr"> in ktlint</span></a></span><span class="track" aria-hidden="true"><span class="fill w3"></span></span><span class="v"><b>7</b> of 174</span></li>
+      <li><span class="pr"><a href="https://github.com/ktlint/ktlint/pull/3461" rel="noopener noreferrer">PR #3461<span class="sr"> in ktlint</span></a></span><span class="track" aria-hidden="true"><span class="fill w4"></span></span><span class="v"><b>38</b> of 174</span></li>
+      <li><span class="pr"><a href="https://github.com/ktlint/ktlint/pull/3429" rel="noopener noreferrer">PR #3429<span class="sr"> in ktlint</span></a></span><span class="track" aria-hidden="true"><span class="fill w5"></span></span><span class="v"><b>136</b> of 174</span></li>
+    </ul>
+    <p class="legend" aria-hidden="true"><span class="key sel"></span>selected <span class="key off"></span>not run</p>
+    <p class="note">Mutation eval: bugs planted on the lines each merged PR changed. Each change's history is one seeded full run at its base, so selection rests on the Java/Kotlin graph and test names alone.</p>
+  </div>
+</section>
+
+<section class="results wrap" id="results" aria-labelledby="results-h">
+  <h2 id="results-h" class="sec">Measured on real CI history</h2>
+  <p class="sec-sub">Every number links to how it was measured. Replays re-run real CI history with no peeking at later runs; they are labelled <i>replay</i>.</p>
+
+  <h3 class="group">Failures caught</h3>
+  <div class="band">
+    <div class="stat">
+      <p class="tag">replay · RDFLib/rdflib</p>
+      <p class="num">2,049<small>/2,050</small></p>
+      <p class="lbl">real failures caught in 39 failing PR runs; 140 of 141 in the runs that went selective. The miss: a flaky remote-service test.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#rdflibrdflib" rel="noopener noreferrer">how we measured<span class="sr"> the rdflib replay</span> →</a>
+    </div>
+    <div class="stat">
+      <p class="tag">replay · agent-substrate/substrate</p>
+      <p class="num">38<small>/39</small></p>
+      <p class="lbl">failures caught in runs that went selective, with declared rules for its e2e and functional suites; 2,043 of 2,044 over all 72 failing PR runs.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#agent-substratesubstrate" rel="noopener noreferrer">how we measured<span class="sr"> the substrate replay</span> →</a>
+    </div>
+    <div class="stat">
+      <p class="tag">triage replay · substrate</p>
+      <p class="num">319<small>/319</small></p>
+      <p class="lbl"><code>new_regression</code> verdicts that were real regressions; <code>pre_existing</code> 2,092 of 2,092. Regressions called flaky: 0 on rdflib, 5 on substrate.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#triage-eval" rel="noopener noreferrer">how we measured<span class="sr"> triage</span> →</a>
+    </div>
+  </div>
+
+  <h3 class="group">Test time skipped <span>high, middling and low, side by side</span></h3>
+  <div class="band">
+    <div class="stat">
+      <p class="tag">replay · quantumlib/Cirq</p>
+      <p class="num">37.9<small>%</small></p>
+      <p class="lbl">over 132 merged PRs of a 9-package monorepo: 79.8% when only cirq-google changed, 20.2% for cirq-core, which everything imports.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#quantumlibcirq" rel="noopener noreferrer">how we measured<span class="sr"> the Cirq replay</span> →</a>
+    </div>
+    <div class="stat">
+      <p class="tag">live shadow mode · siftwise's own CI</p>
+      <p class="num">14.7<small>%</small></p>
+      <p class="lbl">of 23.0 minutes of test time, over 32 shadow runs. No failures yet, so no recall from these runs.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#siftwise-on-itself" rel="noopener noreferrer">how we measured<span class="sr"> siftwise on itself</span> →</a>
+    </div>
+    <div class="stat">
+      <p class="tag">replay · RDFLib/rdflib</p>
+      <p class="num">0.6<small>%</small></p>
+      <p class="lbl">over 19 main commits, and that's correct: its package imports link almost every module to almost every test, so a safe selection runs about 99% of the suite.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#rdflibrdflib" rel="noopener noreferrer">how we measured<span class="sr"> rdflib savings</span> →</a>
+    </div>
+  </div>
+  <p class="aside">Savings follow package boundaries: changes to an isolated package skip most of the suite, changes to a hub module skip little.</p>
+
+  <div class="split">
+    <div class="table-scroll" role="region" aria-label="Mutation recall by repo" tabindex="0">
+    <table class="mut">
+      <caption>Planted bugs (mutants) on lines real PRs changed, caught by the selection
+        <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#mutation-based-recall" rel="noopener noreferrer">how we measured<span class="sr"> mutation recall</span> →</a></caption>
+      <thead><tr><th scope="col">repo</th><th scope="col">caught</th><th scope="col">95% CI</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#rdflibrdflib-windows" rel="noopener noreferrer">RDFLib/rdflib (pytest)</a></th><td>26 of 26</td><td>87.1–100%</td></tr>
+        <tr><th scope="row"><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#quantumlibcirq-linux" rel="noopener noreferrer">quantumlib/Cirq (pytest)</a></th><td>63 of 63</td><td>94.3–100%</td></tr>
+        <tr><th scope="row"><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#mobxjsmobx-linux-jest" rel="noopener noreferrer">mobxjs/mobx (Jest)</a></th><td>40 of 40</td><td>91.2–100%</td></tr>
+        <tr><th scope="row"><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#kotlin-gradle-ktlintktlint-and-squaremoshi" rel="noopener noreferrer">ktlint/ktlint (Kotlin)</a></th><td>28 of 28</td><td>87.9–100%</td></tr>
+        <tr><th scope="row"><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#kotlin-gradle-ktlintktlint-and-squaremoshi" rel="noopener noreferrer">square/moshi (partial run)</a></th><td>15 of 15</td><td>79.6–100%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="speed">
+      <p class="tag">measured · rdflib, about 18,000 known tests</p>
+      <p class="num">0.3–1.4<small> s</small></p>
+      <p class="lbl">for <code>/select</code> to answer.</p>
+      <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#fixes-made-before-these-numbers" rel="noopener noreferrer">how we measured<span class="sr"> select speed</span> →</a>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h" class="sec">How it works</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 1120 300" role="img" aria-labelledby="dg-t dg-d">
+        <title id="dg-t">The siftwise loop</title>
+        <desc id="dg-d">A change goes to step 1, select, which asks the siftwise server for the tests the change can reach. Step 2 runs those tests, riskiest first. Step 3 records the JUnit results on the server, which keeps per-test history in Postgres. That history feeds the next selection. If siftwise isn't sure, or isn't reachable, the full suite runs.</desc>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="d-arrowhead" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        <g class="d-box"><rect x="0" y="40" width="190" height="96" rx="6"/></g>
+        <text class="d-t" x="95" y="80" text-anchor="middle">a change</text>
+        <text class="d-s" x="95" y="104" text-anchor="middle">PR or agent branch</text>
+        <g class="d-box acc"><rect x="250" y="40" width="250" height="96" rx="6"/></g>
+        <text class="d-n" x="270" y="72">1</text><text class="d-t" x="296" y="72">select</text>
+        <text class="d-s" x="270" y="98">diff + import graph,</text><text class="d-s" x="270" y="118">tests with reasons</text>
+        <g class="d-box acc"><rect x="560" y="40" width="250" height="96" rx="6"/></g>
+        <text class="d-n" x="580" y="72">2</text><text class="d-t" x="606" y="72">run</text>
+        <text class="d-s" x="580" y="98">the command it prints,</text><text class="d-s" x="580" y="118">riskiest tests first</text>
+        <g class="d-box acc"><rect x="870" y="40" width="250" height="96" rx="6"/></g>
+        <text class="d-n" x="890" y="72">3</text><text class="d-t" x="916" y="72">record</text>
+        <text class="d-s" x="890" y="98">JUnit upload, verdicts,</text><text class="d-s" x="890" y="118">shadow comparison</text>
+        <g class="d-line" fill="none"><path d="M190 88 H246" marker-end="url(#ar)"/><path d="M500 88 H556" marker-end="url(#ar)"/><path d="M810 88 H866" marker-end="url(#ar)"/></g>
+        <g class="d-box db"><rect x="400" y="210" width="320" height="70" rx="6"/></g>
+        <text class="d-t" x="560" y="240" text-anchor="middle">siftwise server</text>
+        <text class="d-s" x="560" y="264" text-anchor="middle">per-test history in your Postgres</text>
+        <g class="d-line" fill="none"><path d="M995 136 V245 H724" marker-end="url(#ar)"/><path d="M396 245 H375 V140" marker-end="url(#ar)"/></g>
+        <text class="d-s" x="1005" y="190">history</text>
+        <text class="d-s fb" x="250" y="20">not sure, or server down? the full suite runs</text>
+      </svg>
+    </figure>
+    <ol class="steps">
+      <li><h3><span>1</span> Select</h3><p>The CLI diffs your branch and builds <a href="https://github.com/PramodBasavarajMenasi/siftwise#configuration" rel="noopener noreferrer">Go, Python, JS/TS (Jest), Java or Kotlin import graphs<span class="sr"> (supported languages)</span></a> locally. The server returns the tests the change can affect, each with a reason, or the full suite when the diff, a build file or the history leaves any doubt.</p></li>
+      <li><h3><span>2</span> Run</h3><p>Your CI runs the command it prints, <a href="https://github.com/PramodBasavarajMenasi/siftwise#risk-order" rel="noopener noreferrer">riskiest tests first</a>. If the server is down, CI runs the full suite: siftwise fails open and never blocks a build unless you opt into <a href="https://github.com/PramodBasavarajMenasi/siftwise#fail-on" rel="noopener noreferrer"><code>fail-on</code></a>.</p></li>
+      <li><h3><span>3</span> Record</h3><p>CI uploads JUnit XML. The server keeps per-test history in your Postgres and gives each failure a <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/ARCHITECTURE.md#triage-verdicts" rel="noopener noreferrer">verdict<span class="sr"> (how verdicts are decided)</span></a>: new regression, already broken on main, flaky, or unknown. <a href="https://github.com/PramodBasavarajMenasi/siftwise#shadow-mode" rel="noopener noreferrer">Shadow runs</a> measure what a selection would have missed.</p></li>
+    </ol>
+    <p class="more">How the pieces fit: <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/ARCHITECTURE.md" rel="noopener noreferrer">ARCHITECTURE.md</a></p>
+  </div>
+</section>
+
+<section class="integrate wrap" id="integrate" aria-labelledby="int-h">
+  <h2 id="int-h" class="sec">Integrate in your repo</h2>
+  <p class="sec-sub">From the README, pinned to <code>v0.4.0</code>. You need a <a href="https://github.com/PramodBasavarajMenasi/siftwise#run-the-server" rel="noopener noreferrer">running siftwise server</a> and a <a href="https://github.com/PramodBasavarajMenasi/siftwise#tokens" rel="noopener noreferrer">write token for CI, a read token for agents</a>.</p>
+  <div class="tabs">
+    <div class="tablist" role="tablist" aria-label="Integration" hidden>
+      <button type="button" role="tab" id="tab-gh" aria-controls="p-gh" aria-selected="true">GitHub Actions</button>
+      <button type="button" role="tab" id="tab-gl" aria-controls="p-gl" aria-selected="false" tabindex="-1">GitLab CI</button>
+      <button type="button" role="tab" id="tab-mcp" aria-controls="p-mcp" aria-selected="false" tabindex="-1">MCP (coding agents)</button>
+    </div>
+    <div class="panel" id="p-gh" role="tabpanel" aria-labelledby="tab-gh">
+      <h3 class="panel-h">GitHub Actions</h3>
+      <p>Secrets <code>SIFTWISE_URL</code> and <code>SIFTWISE_TOKEN</code>. Check out with <code>fetch-depth: 0</code>. Use <code>pull_request</code>, never <code>pull_request_target</code>. Tested on ubuntu, macOS and Windows runners. The three actions at v0.4.0: <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/v0.4.0/actions/select/action.yml" rel="noopener noreferrer">select<span class="sr"> action.yml</span></a>, <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/v0.4.0/actions/record/action.yml" rel="noopener noreferrer">record<span class="sr"> action.yml</span></a>, <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/v0.4.0/actions/rollup/action.yml" rel="noopener noreferrer">rollup<span class="sr"> action.yml</span></a>.</p>
+      <div class="code"><div class="code-h"><span>.github/workflows/ci.yml, the essential steps</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="710-713,768,719-736,738-742">    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # ... set up Python and install, as above ...
+      - id: siftwise
+        uses: PramodBasavarajMenasi/siftwise/actions/select@v0.4.0
+        with:
+          server-url: ${{ secrets.SIFTWISE_URL }}
+          token: ${{ secrets.SIFTWISE_TOKEN }}
+
+      - name: Tests
+        env:
+          MODE: ${{ steps.siftwise.outputs.mode }}
+          COMMAND: ${{ steps.siftwise.outputs.command }}
+          JUNIT_DIR: ${{ steps.siftwise.outputs.junit-dir }}
+        run: |
+          if [ "$MODE" = selective ]; then
+            # Shell-quoted by siftwise; each pytest command writes its own report to JUNIT_DIR.
+            if [ -n "$COMMAND" ]; then eval "$COMMAND"; else echo "No tests affected."; fi
+          else
+            pytest --junitxml="$JUNIT_DIR/full.xml"   # your normal full suite
+          fi
+      - if: always()
+        uses: PramodBasavarajMenasi/siftwise/actions/record@v0.4.0
+        with:
+          server-url: ${{ secrets.SIFTWISE_URL }}
+          token: ${{ secrets.SIFTWISE_TOKEN }}</code></pre></div>
+      <p class="more"><a href="https://github.com/PramodBasavarajMenasi/siftwise#single-job" rel="noopener noreferrer">Full workflow in the README</a>, with permissions and setup. Matrix builds, verdicts, <code>fail-on</code>, flaky tests and shadow mode: <a href="https://github.com/PramodBasavarajMenasi/siftwise#github-action" rel="noopener noreferrer">GitHub Action</a>.</p>
+    </div>
+    <div class="panel" id="p-gl" role="tabpanel" aria-labelledby="tab-gl">
+      <h3 class="panel-h">GitLab CI</h3>
+      <p>Include the template by release tag and its SHA-256 (<code>include:integrity</code>, GitLab 17.9+), never a branch. Variables <code>SIFTWISE_SERVER</code>, <code>SIFTWISE_TOKEN</code> and <code>SIFTWISE_GITLAB_TOKEN</code>, masked and hidden. The template: <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/v0.4.0/gitlab/siftwise.gitlab-ci.yml" rel="noopener noreferrer">gitlab/siftwise.gitlab-ci.yml<span class="sr"> at v0.4.0</span></a>.</p>
+      <div class="code"><div class="code-h"><span>.gitlab-ci.yml, the essential jobs</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="1095-1098,1106-1120,1124-1126">include:
+  - remote: https://raw.githubusercontent.com/PramodBasavarajMenasi/siftwise/v0.4.0/gitlab/siftwise.gitlab-ci.yml
+    integrity: sha256-&lt;base64 SHA-256 of that file&gt;
+
+siftwise-select:
+  extends: .siftwise-select
+
+test:
+  extends: .siftwise-record
+  image: python:3.12
+  script:
+    - pip install -r requirements.txt
+    - |
+      if [ "$SIFTWISE_MODE" = selective ]; then
+        # Shell-quoted by siftwise; each pytest command writes its report to .siftwise-ci/junit.
+        if [ -s "$SIFTWISE_COMMAND_FILE" ]; then sh "$SIFTWISE_COMMAND_FILE"; else echo "No tests affected."; fi
+      else
+        pytest --junitxml=.siftwise-ci/junit/full.xml   # your full suite
+      fi
+
+siftwise-rollup:
+  extends: .siftwise-rollup</code></pre></div>
+      <p class="more"><a href="https://github.com/PramodBasavarajMenasi/siftwise#gitlab-ci" rel="noopener noreferrer">Full pipeline in the README</a>, with the merge request rules, test reports, how to get the hash, tokens and forks.</p>
+    </div>
+    <div class="panel" id="p-mcp" role="tabpanel" aria-labelledby="tab-mcp">
+      <h3 class="panel-h">MCP (coding agents)</h3>
+      <p>Install with <code>uv tool install --upgrade 'siftwise[mcp]'</code>. Four tools: <code>select_tests</code>, <code>triage_failure</code>, <code>explain</code> and <code>untested_changes</code>. Give agents a <a href="https://github.com/PramodBasavarajMenasi/siftwise#tokens" rel="noopener noreferrer">read token</a>. Tested with Claude Code, GitHub Copilot in VS Code, Cursor, Codex CLI and Gemini CLI.</p>
+      <div class="code"><div class="code-h"><span>Claude Code</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="1357-1358">claude mcp add siftwise --env SIFTWISE_SERVER=https://siftwise.example.com \
+    --env SIFTWISE_API_TOKEN=your-token -- siftwise mcp</code></pre></div>
+      <div class="code"><div class="code-h"><span>or a project .mcp.json</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="1364-1375">{
+  "mcpServers": {
+    "siftwise": {
+      "command": "siftwise",
+      "args": ["mcp"],
+      "env": {
+        "SIFTWISE_SERVER": "https://siftwise.example.com",
+        "SIFTWISE_API_TOKEN": "${SIFTWISE_API_TOKEN}"
+      }
+    }
+  }
+}</code></pre></div>
+      <div class="code"><div class="code-h"><span>then in AGENTS.md or CLAUDE.md</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="1410-1412">Before running tests, call the siftwise `select_tests` tool and run the command it returns.
+When tests fail, call `triage_failure` before fixing anything: fix `new_regression` failures,
+re-run `flaky` ones, and leave `pre_existing` ones (already failing on main).</code></pre></div>
+      <p class="more">Configs for every client: <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/mcp-clients.md" rel="noopener noreferrer">docs/mcp-clients.md</a>. The tools in detail: <a href="https://github.com/PramodBasavarajMenasi/siftwise#coding-agents-mcp" rel="noopener noreferrer">README, Coding agents</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="local" id="start" aria-labelledby="start-h">
+  <div class="wrap">
+    <h2 id="start-h" class="sec">Run it locally</h2>
+    <p class="sec-sub">From zero to a first selection in about 5 minutes on a <a href="https://github.com/PramodBasavarajMenasi/siftwise/tree/main/examples/quickstart" rel="noopener noreferrer">small example project</a>. You need Docker, git and <a href="https://docs.astral.sh/uv/" rel="noopener noreferrer">uv</a>. Bash; on Windows, use Git Bash or WSL. <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/.github/workflows/quickstart.yml" rel="noopener noreferrer">CI runs these blocks<span class="sr"> (quickstart.yml)</span></a> on every change.</p>
+    <div class="setup" hidden>
+      <div class="tablist" role="tablist" aria-label="Your system">
+        <button type="button" role="tab" id="tab-unix" aria-controls="p-unix" aria-selected="true">macOS / Linux</button>
+        <button type="button" role="tab" id="tab-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows</button>
+      </div>
+      <div class="panel" id="p-unix" role="tabpanel" aria-labelledby="tab-unix">
+        <p><button class="btn primary copy-setup" type="button">Copy setup</button></p>
+        <p class="setup-note">The five steps below as one bash block, exactly as the README has them. Paste into a terminal; nothing installs from this page.</p>
+      </div>
+      <div class="panel" id="p-win" role="tabpanel" aria-labelledby="tab-win">
+        <p><button class="btn primary copy-setup" type="button">Copy setup for Git Bash or WSL</button></p>
+        <p class="setup-note">The quickstart is bash and the README has no PowerShell version: on Windows, <a href="https://github.com/PramodBasavarajMenasi/siftwise#quickstart" rel="noopener noreferrer">the README</a> says to use Git Bash or WSL. This copies the same block. Paste into a terminal; nothing installs from this page.</p>
+      </div>
+    </div>
+    <ol class="qs">
+      <li><h3>Clone</h3><div class="code"><div class="code-h"><span>sh</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="176-177">git clone https://github.com/PramodBasavarajMenasi/siftwise.git
+cd siftwise</code></pre></div></li>
+      <li><h3>Start the server with Postgres</h3><p>From the <a href="https://github.com/PramodBasavarajMenasi/siftwise/pkgs/container/siftwise" rel="noopener noreferrer">published image<span class="sr"> ghcr.io/pramodbasavarajmenasi/siftwise:0.4.0</span></a>. The API token is a shared secret you choose; it goes in <code>.env</code>.</p><div class="code"><div class="code-h"><span>sh</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="185-187">[ -f .env ] || echo "SIFTWISE_API_TOKEN=$(openssl rand -hex 32)" &gt; .env
+docker compose up -d --wait             # pulls the image, waits until both services are healthy
+curl -fsS http://localhost:8000/healthz # {"status":"ok"}</code></pre></div></li>
+      <li><h3>Install the CLI</h3><p><a href="https://pypi.org/project/siftwise/" rel="noopener noreferrer">siftwise on PyPI</a>; the light install, without the server's dependencies.</p><div class="code"><div class="code-h"><span>sh</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="196-197">uv tool install --upgrade siftwise      # or: pip install -U siftwise
+export SIFTWISE_API_TOKEN=$(sed -n 's/^SIFTWISE_API_TOKEN=//p' .env)</code></pre></div></li>
+      <li><h3>Record a first run</h3><div class="code"><div class="code-h"><span>sh</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="206-209">demo="$(mktemp -d)/shop" &amp;&amp; cp -r examples/quickstart "$demo" &amp;&amp; cd "$demo"
+git init -q &amp;&amp; git add -A &amp;&amp; git commit -qm "A shop"
+uv run pytest -q --junitxml=junit.xml
+siftwise record junit.xml --repo demo/shop --branch main --main</code></pre></div></li>
+      <li><h3>Change a file and ask what to run</h3><p><code>shop/cart.py</code> changes; only the cart's tests import it.</p><div class="code"><div class="code-h"><span>sh</span><button class="copy" type="button" hidden>Copy</button></div><pre tabindex="0"><code data-readme="216-219">echo "# reviewed the bulk discount" &gt;&gt; shop/cart.py &amp;&amp; git commit -qam "Touch the cart"
+siftwise select --repo demo/shop --base HEAD~1 &gt; selected.sh
+cat selected.sh                         # pytest tests/test_cart.py
+uv run sh selected.sh</code></pre></div>
+        <div class="code out"><div class="code-h"><span>stderr</span></div><pre tabindex="0"><code data-readme="226-227">siftwise: python imports: 1 test file(s) import changed modules
+siftwise: selective (2 of 4 known tests): 2 of 4 known tests selected</code></pre></div></li>
+    </ol>
+    <p class="more"><code>docker compose down</code> stops the server (<code>down -v</code> also deletes its data). Full quickstart: <a href="https://github.com/PramodBasavarajMenasi/siftwise#quickstart" rel="noopener noreferrer">README</a></p>
+  </div>
+</section>
+
+<section class="features wrap" id="features" aria-labelledby="feat-h">
+  <h2 id="feat-h" class="sec">In v0.4.0</h2>
+  <dl class="feat">
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#configuration" rel="noopener noreferrer">Five languages</a></dt><dd>Selection for Python (pytest), Go, JS/TS (Jest), Java and Kotlin (Maven, Gradle), from static import graphs: no test instrumentation.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#github-action" rel="noopener noreferrer">GitHub Action</a></dt><dd>Select, record and rollup steps, tested on ubuntu, macOS and Windows runners. One sticky PR comment with the selection and each failure's verdict.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#gitlab-ci" rel="noopener noreferrer">GitLab CI template</a></dt><dd>The same steps as hidden jobs, included by release tag and SHA-256, with one sticky merge request note.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#coding-agents-mcp" rel="noopener noreferrer">MCP tools for coding agents</a></dt><dd><code>select_tests</code>, <code>triage_failure</code>, <code>explain</code>, and <code>untested_changes</code>: the changed files no test links to, with the nearest test file to extend.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#dashboard" rel="noopener noreferrer">Dashboard and CI numbers</a></dt><dd>Read-only, no JavaScript: what siftwise selected in each CI run, recall from shadow runs, test time saved, flaky tests. Off unless you turn it on.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#tokens" rel="noopener noreferrer">Scoped tokens</a></dt><dd>Per-repo tokens, <code>read</code> or <code>write</code>. The server stores only their SHA-256; there is no API to make them.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#flaky-tests" rel="noopener noreferrer">Flaky tests</a></dt><dd><code>siftwise flaky</code> lists tests that failed and passed on one commit; <code>known_flaky</code> entries can expire; <code>rerun-unknown</code> re-runs unclear failures.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#time-budget" rel="noopener noreferrer">Time budgets</a></dt><dd>Run the highest-risk tests whose estimated time fits a budget, and say what was left out. An estimate, not a hard cap.</dd></div>
+    <div><dt><a href="https://github.com/PramodBasavarajMenasi/siftwise#pruning-old-data" rel="noopener noreferrer">Data retention</a></dt><dd><code>siftwise server prune</code>, or <code>SIFTWISE_RETENTION_DAYS</code> for a daily prune, keeping what selection and triage still read.</dd></div>
+  </dl>
+  <p class="more">Everything in this release: <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/CHANGELOG.md#040---2026-12-02" rel="noopener noreferrer">CHANGELOG, 0.4.0</a> · <a href="https://github.com/PramodBasavarajMenasi/siftwise/releases/tag/v0.4.0" rel="noopener noreferrer">release v0.4.0</a></p>
+</section>
+
+<section class="dash" id="dashboard" aria-labelledby="dash-h">
+  <div class="wrap">
+    <h2 id="dash-h" class="sec">The dashboard</h2>
+    <p class="sec-sub">Read-only and server-rendered, off unless you turn it on. These screenshots show <b>replayed CI history</b> of public repos, loaded into siftwise; each caption says which build took it.</p>
+    <div class="shots">
+      <figure class="shot big">
+        <a href="img/dash-ranked-full.png"><img src="img/dash-ranked.png" width="1240" height="834" decoding="async" alt="Part of a CI run page for agent-substrate/substrate. What siftwise did: a shadow run in which siftwise would have run 637 of 7,487 tests in history; test time not estimated at select time, measured 5.0 minutes; no time budget; default order; 6 changed files. The first three of five highest-risk tests, each with why it was ranked there (a direct or indirect link, failed less than a day before) and why it was selected, its reasons grouped by Go package. The shadow run: would have run 169 of the 2,144 tests that ran here, 71.8% of 5.0 minutes saved (measured), 5 failing, 5 caught, 0 missed. Links to the full page."><span class="zoom" aria-hidden="true">full size</span></a>
+        <figcaption>What siftwise did in one CI run: the selection, its highest-risk tests and why (the first 3 of 5 shown), and the shadow comparison. <span class="build">siftwise 0.4 development build, replayed history</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/dash-rdflib-overview.png"><img src="img/dash-rdflib-overview.png" width="1320" height="890" decoding="async" alt="The overview page for a replayed copy of RDFLib/rdflib's CI, all history: selections recorded for 40 of 190 CI runs, selective runs 42% (17 of 40), full-suite runs by reason, median share of tests selected 99.3%, test time saved marked too few runs for a reliable figure, and 111 failures in selective runs, all 111 in the selection."><span class="zoom" aria-hidden="true">full size</span></a>
+        <figcaption>CI numbers for a repo: selective and full-suite runs, the reasons, time saved and failures in selective runs. <span class="build">siftwise 0.4 development build, replayed history</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <a class="for-dark" href="img/dashboard-run-dark.png"><img src="img/dashboard-run-dark.png" width="1280" height="900" decoding="async" alt="A CI run page on main for agent-substrate/substrate: 3 variants, 6 failing tests, all six with the verdict pre-existing at high confidence, each with its reason, such as failing on main on e2e-agentgateway since 4621338 (19 main runs)."><span class="zoom" aria-hidden="true">full size</span></a>
+        <a class="for-light" href="img/dashboard-run-light.png"><img src="img/dashboard-run-light.png" width="1280" height="900" decoding="async" alt="A CI run page on main for agent-substrate/substrate: 3 variants, 6 failing tests, all six with the verdict pre-existing at high confidence, each with its reason, such as failing on main on e2e-agentgateway since 4621338 (19 main runs)."><span class="zoom" aria-hidden="true">full size</span></a>
+        <figcaption>A run's verdicts: six failures already broken on main, each with its evidence. <span class="build">siftwise 0.4.0 release, replayed history</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="why wrap" id="limits" aria-labelledby="why-h">
+  <h2 id="why-h" class="sec">Why siftwise, and where it stops</h2>
+  <div class="why-grid">
+    <ul class="pros">
+      <li><b><a href="https://github.com/PramodBasavarajMenasi/siftwise#run-the-server" rel="noopener noreferrer">Self-hosted.</a></b> Your server, your Postgres: your test history stays with you. No test instrumentation.</li>
+      <li><b><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0.</a></b> Open source, with no account or hosted service in between.</li>
+      <li><b><a href="https://github.com/PramodBasavarajMenasi/siftwise#github-action" rel="noopener noreferrer">Fails open.</a></b> If siftwise is down or unsure, the full suite runs. Only <code>fail-on</code>, which you opt into, can fail a build.</li>
+      <li><b><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-methodology.md" rel="noopener noreferrer">Measured, with the method published.</a></b> Replays, mutation evals, and <a href="https://github.com/PramodBasavarajMenasi/siftwise#shadow-mode" rel="noopener noreferrer">shadow mode</a> to measure recall on your own CI before you rely on it.</li>
+    </ul>
+    <div class="cons">
+      <h3>Known limits</h3>
+      <ul>
+        <li>Recall comes only from <a href="https://github.com/PramodBasavarajMenasi/siftwise#shadow-mode" rel="noopener noreferrer">shadow runs</a>: a selective run can't see what it skipped.</li>
+        <li>"Linked" is not line coverage. A dependency no import graph sees, such as a binary an e2e suite drives, needs a declared <a href="https://github.com/PramodBasavarajMenasi/siftwise#configuration" rel="noopener noreferrer"><code>[[depends]]</code> rule</a>.</li>
+        <li>Hub modules keep selections wide: a package <code>__init__.py</code> that imports everything links every module to every test (<a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md#why-most-selections-are-wide" rel="noopener noreferrer">why</a>).</li>
+        <li>Some JVM builds run the full suite: Groovy, Scala, Kotlin Multiplatform, kapt/KSP, Android.</li>
+      </ul>
+      <p><a href="https://github.com/PramodBasavarajMenasi/siftwise#known-limits" rel="noopener noreferrer">All known limits</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="links" id="links" aria-labelledby="links-h">
+  <div class="wrap">
+    <h2 id="links-h" class="sec">Links</h2>
+    <ul class="linklist">
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise" rel="noopener noreferrer">GitHub</a><span>source, issues, releases</span></li>
+      <li><a href="https://pypi.org/project/siftwise/" rel="noopener noreferrer">PyPI</a><span><code>siftwise</code></span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/pkgs/container/siftwise" rel="noopener noreferrer">Container image</a><span><code>ghcr.io/pramodbasavarajmenasi/siftwise:0.4.0</code></span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise#readme" rel="noopener noreferrer">README</a><span>setup and reference</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/CHANGELOG.md" rel="noopener noreferrer">Changelog</a><span>what changed in each release</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-results.md" rel="noopener noreferrer">Eval results</a><span>every number on this page</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/docs/eval-methodology.md" rel="noopener noreferrer">Eval methodology</a><span>how they're measured</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/ARCHITECTURE.md" rel="noopener noreferrer">Architecture</a><span>how the pieces fit</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/releases/tag/v0.4.0" rel="noopener noreferrer">Release v0.4.0</a><span>notes and assets</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/tree/v0.4.0/actions" rel="noopener noreferrer">GitHub Actions</a><span><code>actions/</code> at v0.4.0</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/v0.4.0/gitlab/siftwise.gitlab-ci.yml" rel="noopener noreferrer">GitLab template</a><span><code>gitlab/</code> at v0.4.0</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise#known-limits" rel="noopener noreferrer">Known limits</a><span>what it can't do</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/SECURITY.md" rel="noopener noreferrer">Security policy</a><span>report a vulnerability</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contributing</a><span>dev setup and checks</span></li>
+      <li><a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/LICENSE" rel="noopener noreferrer">License</a><span>Apache-2.0</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="about wrap" id="about" aria-labelledby="about-h">
+  <h2 id="about-h" class="sec">About</h2>
+  <div class="about-grid">
+    <div>
+      <p class="who">Built by <b>Pramod Basavaraj Menasi</b>.</p>
+      <p>siftwise is feature-complete as of v0.4.0 and maintained for bug and security fixes. Contributions are welcome: see the <a href="https://github.com/PramodBasavarajMenasi/siftwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22" rel="noopener noreferrer">good first issues</a> and <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a>. Security issues: report privately as <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> describes.</p>
+    </div>
+    <ul class="contact">
+      <li><span>email</span><a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#112;&#114;&#97;&#109;&#111;&#100;&#109;&#101;&#110;&#97;&#115;&#105;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">&#112;&#114;&#97;&#109;&#111;&#100;&#109;&#101;&#110;&#97;&#115;&#105;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;</a></li>
+      <li><span>linkedin</span><a href="https://www.linkedin.com/in/pramod-basavaraj-menasi-77469b293" rel="noopener noreferrer">pramod-basavaraj-menasi</a></li>
+      <li><span>github</span><a href="https://github.com/PramodBasavarajMenasi" rel="noopener noreferrer">PramodBasavarajMenasi</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>siftwise is <a href="https://github.com/PramodBasavarajMenasi/siftwise/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0</a>. This page sets no cookies and loads nothing from other sites.</p>
+    <p><a href="#top">Back to top</a></p>
+  </div>
+</footer>
+</body>
+</html>

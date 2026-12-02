@@ -1,0 +1,6 @@
+# Design mockups, the phase plan and review screenshots: never deployed or committed.
+design/
+
+# Python caches from the dev scripts
+__pycache__/
+*.pyc

@@ -1,0 +1,84 @@
+# Check the page against siftwise's evidence, then publish site/ to GitHub Pages.
+# Every action is pinned to a full commit SHA (the comment names its release); Dependabot
+# proposes updates. No secrets are used. Runs on pushes to main and by hand, never on
+# pull_request_target.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a running one finishes before the next starts.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # check out this repo and siftwise's public docs
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      SIFTWISE_DIR: ${{ github.workspace }}/siftwise
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The evidence the page is checked against: siftwise's docs at the commit the page was
+      # written from. Update the SHA when the page is updated for newer siftwise docs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PramodBasavarajMenasi/siftwise
+          ref: 09340f24af38e335d8af212b08b36e83a9aaeec1
+          path: siftwise
+          persist-credentials: false
+          # The evidence, plus every file the page links to (check_site.py checks they exist).
+          sparse-checkout: |
+            README.md
+            CHANGELOG.md
+            ARCHITECTURE.md
+            CONTRIBUTING.md
+            SECURITY.md
+            LICENSE
+            docs/eval-results.md
+            docs/eval-methodology.md
+            docs/mcp-clients.md
+            actions/
+            gitlab/siftwise.gitlab-ci.yml
+            examples/quickstart/
+            .github/workflows/quickstart.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Every number comes from eval-results.md or CHANGELOG.md
+        run: python3 scripts/check_facts.py
+      - name: Every snippet is the README's text
+        run: python3 scripts/check_snippets.py
+      - name: Links, CSP, markup, page weight, image metadata, secrets
+        run: python3 scripts/check_site.py
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # publish the uploaded artifact to Pages
+      id-token: write # deploy-pages proves the deployment came from this workflow (OIDC)
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
